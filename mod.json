@@ -1,0 +1,41 @@
+{
+	"geode": "6.1.0",
+	"gd": {
+		"win": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
+	},
+	"id": "livinginanicebox.macro-assist",
+	"name": "Macro Assist",
+	"version": "1.0.0",
+	"developer": "livinginanicebox",
+	"description": "Load a macro of a level and your jump clicks get realigned to its timing, so sloppy clicks don't kill you.",
+	"settings": {
+		"enabled": {
+			"type": "bool",
+			"default": true,
+			"name": "Enable assist",
+			"description": "Realign your clicks to the loaded macro. Off = the game behaves normally."
+		},
+		"window-ms": {
+			"type": "int",
+			"default": 120,
+			"min": 10,
+			"max": 400,
+			"name": "Click window (ms)",
+			"description": "How far off a click can be and still be matched to a macro click."
+		},
+		"auto-fire": {
+			"type": "bool",
+			"default": true,
+			"name": "Auto-fire missed clicks",
+			"description": "On: the macro presses on its own timing, so a late or missed click still lands on time. Off: only clicks inside the window are used, and early clicks are snapped to the macro time."
+		},
+		"record": {
+			"type": "bool",
+			"default": false,
+			"name": "Record clicks",
+			"description": "When you complete a level, save your clicks as a macro file in the mod's save folder (macros/)."
+		}
+	}
+}

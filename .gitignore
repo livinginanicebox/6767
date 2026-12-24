@@ -1,0 +1,10 @@
+# Local build output
+build/
+cmake-build-*/
+*.geode
+*.pdb
+*.dSYM
+*.dbg
+
+# Compiled test binary
+/test_assist

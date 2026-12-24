@@ -31,10 +31,26 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Build the mod
+        id: build
         uses: geode-sdk/build-geode-mod@main
         with:
           combine: true
           target: ${{ matrix.config.target }}
+
+      # Diagnostics: when the build fails, rerun it in the same build directory and
+      # surface the compiler errors as check annotations.
+      - name: Report compiler errors
+        if: failure()
+        shell: bash
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          cmake --build build --config Release -- -k 0 > build-errors.log 2>&1 || true
+          grep -E "error|Error" build-errors.log | head -40 | while IFS= read -r line; do
+            clean=$(printf '%s' "$line" | tr -d '\r' | cut -c1-900)
+            echo "::error title=compile::$clean"
+          done
+          echo "--- tail of build log ---"
+          tail -60 build-errors.log
 
   package:
     name: Package builds

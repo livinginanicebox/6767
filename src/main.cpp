@@ -43,7 +43,7 @@ struct Runtime {
     bool injecting = false; // true while the mod itself delivers a jump to the game
 };
 
-Runtime& runtime() {
+Runtime& macroState() {
     static Runtime instance;
     return instance;
 }
@@ -66,7 +66,7 @@ Settings readSettings() {
 }
 
 void applySettings(Settings const& settings) {
-    auto& rt = runtime();
+    auto& rt = macroState();
     rt.assist.setWindow(static_cast<double>(settings.windowMs) / 1000.0);
     rt.assist.setAutoFire(settings.autoFire);
 }
@@ -86,7 +86,7 @@ void notifyError(std::string const& text) {
 // Delivers a jump press/release to the game through the normal input path. The
 // hook below sees `injecting` and forwards it without treating it as a player click.
 void injectJump(GJBaseGameLayer* layer, bool down) {
-    auto& rt = runtime();
+    auto& rt = macroState();
     rt.injecting = true;
     layer->handleButton(down, 1, true);
     rt.injecting = false;
@@ -94,7 +94,7 @@ void injectJump(GJBaseGameLayer* layer, bool down) {
 
 // Called once per game frame, before the game advances its physics.
 void runAssistFrame(GJBaseGameLayer* layer, float dt) {
-    auto& rt = runtime();
+    auto& rt = macroState();
     double now = layer->m_gameState.m_levelTime;
 
     if (!rt.seeded || now + 1e-6 < rt.lastNow) {
@@ -134,7 +134,7 @@ std::string sanitizeFileName(std::string name) {
 }
 
 void saveRecording() {
-    auto& rt = runtime();
+    auto& rt = macroState();
     if (rt.recording.empty()) {
         return;
     }
@@ -178,7 +178,7 @@ void loadMacroFile(asp::fs::Path const& path) {
     auto slash = full.find_last_of("/\\");
     std::string name = slash == std::string::npos ? full : full.substr(slash + 1);
 
-    auto& rt = runtime();
+    auto& rt = macroState();
     auto clicks = parsed.events.size();
     rt.assist.setMacro(std::move(parsed.events));
     rt.macroName = name;
@@ -211,14 +211,14 @@ void pickMacroFile() {
 }
 
 void clearMacro() {
-    auto& rt = runtime();
+    auto& rt = macroState();
     rt.assist.clear();
     rt.macroName.clear();
     notifyOk("Macro cleared");
 }
 
 void showMacroPopup() {
-    auto& rt = runtime();
+    auto& rt = macroState();
     auto settings = readSettings();
 
     std::string status = rt.assist.hasMacro()
@@ -260,7 +260,7 @@ class $modify(MacroGameLayer, GJBaseGameLayer) {
     void handleButton(bool down, int button, bool isPlayer1) {
         bool jump = button == 1 && isPlayer1;
         if (jump && isPlayLayer(this)) {
-            auto& rt = runtime();
+            auto& rt = macroState();
             auto settings = readSettings();
 
             if (!rt.injecting && settings.enabled && rt.seeded && rt.assist.hasMacro()) {
@@ -285,7 +285,7 @@ class $modify(MacroPlayLayer, PlayLayer) {
             return false;
         }
         // Macros belong to one level, so starting a level drops the previous macro.
-        auto& rt = runtime();
+        auto& rt = macroState();
         rt.assist.clear();
         rt.recording.clear();
         rt.macroName.clear();
@@ -298,7 +298,7 @@ class $modify(MacroPlayLayer, PlayLayer) {
     void resetLevel() {
         PlayLayer::resetLevel();
         // A retry starts a new attempt, so the recording starts over. The macro stays.
-        auto& rt = runtime();
+        auto& rt = macroState();
         rt.recording.clear();
         rt.seeded = false;
     }

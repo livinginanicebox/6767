@@ -75,6 +75,11 @@ bool isPlayLayer(GJBaseGameLayer* layer) {
     return layer != nullptr && geode::cast::typeinfo_cast<PlayLayer*>(layer) != nullptr;
 }
 
+bool isPausedPlayLayer(GJBaseGameLayer* layer) {
+    auto* playLayer = geode::cast::typeinfo_cast<PlayLayer*>(layer);
+    return playLayer != nullptr && playLayer->m_isPaused;
+}
+
 void notifyOk(std::string const& text) {
     Notification::create(text, NotificationIcon::Success)->show();
 }
@@ -108,6 +113,9 @@ void runAssistFrame(GJBaseGameLayer* layer, float dt) {
     }
     rt.lastNow = now;
 
+    if (isPausedPlayLayer(layer)) {
+        return;
+    }
     auto settings = readSettings();
     if (!settings.enabled || !rt.assist.hasMacro()) {
         return;
@@ -259,7 +267,7 @@ class $modify(MacroGameLayer, GJBaseGameLayer) {
 
     void handleButton(bool down, int button, bool isPlayer1) {
         bool jump = button == 1 && isPlayer1;
-        if (jump && isPlayLayer(this)) {
+        if (jump && isPlayLayer(this) && !isPausedPlayLayer(this)) {
             auto& rt = macroState();
             auto settings = readSettings();
 
